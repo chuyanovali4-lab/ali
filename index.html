@@ -1,28 +1,164 @@
+
 <!DOCTYPE html>
 <html lang="tg">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Али | Standoff 2</title>
+<title>NEON DASH</title>
 <style>
-body{margin:0;background:#14181c;color:#e8ecef;font-family:Arial,sans-serif;text-align:center;padding:24px 16px}
-h1{font-size:28vw;margin:16px 0 0;transform:skewX(-8deg)}
-.bar{height:8px;width:60%;margin:0 auto 24px;background:#ff7a1a}
-#area{position:relative;height:300px;border:2px solid #4a535b;overflow:hidden}
-#t{position:absolute;width:64px;height:64px;border-radius:50%;left:40%;top:40%;border:10px double #ff7a1a;background:#14181c}
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080817;color:white;
+ font-family:Arial;text-align:center;
+ padding:20px 15px;
+}
+h1{
+ font-size:42px;letter-spacing:5px;
+ color:#00f5ff;text-shadow:0 0 25px #00d9ff;
+ margin:25px 0 5px;
+}
+.sub{color:#aaa;letter-spacing:4px;font-size:11px}
+.stats{display:flex;justify-content:space-around;margin:25px 0}
+.card{
+ background:#15152a;padding:13px;
+ border:1px solid #30305a;border-radius:14px;
+ min-width:100px;
+}
+.card span{display:block;color:#00f5ff;font-size:25px;margin-top:8px}
+#game{
+ height:390px;position:relative;overflow:hidden;
+ border:2px solid #3434a0;border-radius:20px;
+ background:radial-gradient(ellipse at bottom,#19194a,#09091a 70%);
+ box-shadow:0 0 25px #2727a0;
+}
+#player{
+ position:absolute;bottom:18px;left:calc(50% - 19px);
+ width:38px;height:38px;background:#00f5ff;
+ border-radius:10px;transform:rotate(45deg);
+ box-shadow:0 0 25px #00f5ff;
+}
+.obstacle{
+ position:absolute;width:34px;height:34px;
+ background:#ff398d;border-radius:8px;
+ box-shadow:0 0 18px #ff398d;
+}
+button{
+ border:0;background:linear-gradient(90deg,#00d9ff,#7655ff);
+ color:white;font-size:17px;font-weight:bold;
+ padding:15px 35px;border-radius:12px;margin:20px 5px;
+}
+#message{color:#aaa;font-size:14px}
 </style>
 </head>
 <body>
-<h1>АЛИ</h1>
-<div class="bar"></div>
-<p>Ба нишон зан! Хол: <span id="s">0</span></p>
-<div id="area"><button id="t" aria-label="Нишон"></button></div>
+<h1>NEON DASH</h1>
+<div class="sub">WELCOME TO THE FUTURE</div>
+
+<div class="stats">
+ <div class="card">ХОЛ<span id="score">0</span></div>
+ <div class="card">РЕКОРД<span id="best">0</span></div>
+</div>
+
+<div id="game">
+ <div id="player"></div>
+</div>
+
+<p id="message">Барои ҳаракат экранро ламс кун!</p>
+<button id="start">START GAME</button>
+
 <script>
-var n=0,t=document.getElementById('t'),a=document.getElementById('area');
-t.onclick=function(){
-  document.getElementById('s').textContent=++n;
-  t.style.left=Math.random()*(a.clientWidth-64)+'px';
-  t.style.top=Math.random()*(a.clientHeight-64)+'px';
+const game=document.getElementById("game");
+const player=document.getElementById("player");
+const start=document.getElementById("start");
+let score=0;
+let best=Number(localStorage.getItem("neonBest"))||0;
+let playing=false;
+let obstacles=[];
+let timer,loop;
+let speed=3;
+
+document.getElementById("best").textContent=best;
+
+function move(e){
+ if(!playing)return;
+ let rect=game.getBoundingClientRect();
+ let touch=e.touches?e.touches[0].clientX:e.clientX;
+ let x=Math.max(19,Math.min(game.clientWidth-19,touch-rect.left));
+ player.style.left=(x-19)+"px";
+}
+
+game.addEventListener("touchstart",move);
+game.addEventListener("touchmove",e=>{
+ e.preventDefault();move(e);
+},{passive:false});
+game.addEventListener("mousemove",move);
+
+function createObstacle(){
+ let el=document.createElement("div");
+ el.className="obstacle";
+ let pos=Math.random()*(game.clientWidth-34);
+ el.style.left=pos+"px";
+ el.style.top="-40px";
+ game.appendChild(el);
+ obstacles.push({el:el,y:-40,x:pos});
+}
+
+function end(){
+ playing=false;
+ clearInterval(timer);
+ cancelAnimationFrame(loop);
+ start.style.display="inline-block";
+ start.textContent="PLAY AGAIN";
+ document.getElementById("message").textContent=
+ "GAME OVER! Холҳои ту: "+score;
+}
+
+function update(){
+ if(!playing)return;
+
+ obstacles.forEach((o,i)=>{
+  o.y+=speed;
+  o.el.style.top=o.y+"px";
+
+  let p=player.offsetLeft;
+  let py=game.clientHeight-56;
+
+  if(o.y+30>py && o.y<py+38 &&
+     o.x+30>p && o.x<p+38){
+    end();
+  }
+
+  if(o.y>game.clientHeight){
+   o.el.remove();
+   obstacles.splice(i,1);
+   score++;
+   document.getElementById("score").textContent=score;
+
+   if(score>best){
+    best=score;
+    localStorage.setItem("neonBest",best);
+    document.getElementById("best").textContent=best;
+   }
+   speed=Math.min(7,3+score/20);
+  }
+ });
+
+ if(playing)loop=requestAnimationFrame(update);
+}
+
+start.onclick=function(){
+ obstacles.forEach(o=>o.el.remove());
+ obstacles=[];
+ score=0;
+ speed=3;
+ player.style.left=(game.clientWidth/2-19)+"px";
+ document.getElementById("score").textContent=0;
+ document.getElementById("message").textContent="Монеаҳоро нагир!";
+ start.style.display="none";
+ playing=true;
+ clearInterval(timer);
+ timer=setInterval(createObstacle,850);
+ update();
 };
 </script>
 </body>
