@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Али | Standoff 2</title>
+<style>
+body{margin:0;background:#14181c;color:#e8ecef;font-family:Arial,sans-serif;text-align:center;padding:24px 16px}
+h1{font-size:28vw;margin:16px 0 0;transform:skewX(-8deg)}
+.bar{height:8px;width:60%;margin:0 auto 24px;background:#ff7a1a}
+#area{position:relative;height:300px;border:2px solid #4a535b;overflow:hidden}
+#t{position:absolute;width:64px;height:64px;border-radius:50%;left:40%;top:40%;border:10px double #ff7a1a;background:#14181c}
+</style>
+</head>
+<body>
+<h1>АЛИ</h1>
+<div class="bar"></div>
+<p>Ба нишон зан! Хол: <span id="s">0</span></p>
+<div id="area"><button id="t" aria-label="Нишон"></button></div>
+<script>
+var n=0,t=document.getElementById('t'),a=document.getElementById('area');
+t.onclick=function(){
+  document.getElementById('s').textContent=++n;
+  t.style.left=Math.random()*(a.clientWidth-64)+'px';
+  t.style.top=Math.random()*(a.clientHeight-64)+'px';
+};
+</script>
+</body>
+</html>
